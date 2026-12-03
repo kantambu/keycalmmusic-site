@@ -84,5 +84,5 @@ The person gets the same key email a buyer gets.
 STILL TO DO
 -----------
 - The keycalmmusic.com sales page (index.html) with the Buy button.
-- The app's Buy button points to https://keycalmmusic.com/#buy, so the sales
-  page needs a section with id="buy" that holds the Stripe Payment Link.
+- The app's Buy button goes straight to the Stripe Payment Link. The sales
+  page should use the same link: https://buy.stripe.com/dRmeVedt569k3UA7eI2Nq05
