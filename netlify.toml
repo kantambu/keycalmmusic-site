@@ -10,3 +10,9 @@
   [headers.values]
     X-Robots-Tag = "noindex"
     Cache-Control = "no-store"
+
+# Until the sales page (index.html) is added, send visitors to the app.
+[[redirects]]
+  from = "/"
+  to = "/app.html"
+  status = 302
