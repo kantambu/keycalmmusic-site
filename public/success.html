@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your KeyCalm Music key</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#10151c);--ink:light-dark(#18202b,#e8ebef);--mute:light-dark(#5b6573,#9aa5b3);--card:light-dark(#fff,#171f29);--line:light-dark(#dcd8cf,#2a3441);--acc:light-dark(#c9492f,#ff8a6b);--sea:light-dark(#1f4e63,#0b2330)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif}
+header{background:var(--sea);color:#eef6f9;padding:28px max(5vw,16px)}
+header b{font-family:Spectral,Georgia,serif;font-size:24px}
+main{max-width:620px;margin:0 auto;padding:28px max(5vw,16px) 48px}
+h1{font-family:Spectral,Georgia,serif;font-size:clamp(30px,5vw,40px);line-height:1.1;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:20px 0}
+.label{font-size:14px;color:var(--mute);margin-bottom:6px}
+.key{font-family:Consolas,Menlo,monospace;font-size:clamp(20px,5vw,28px);letter-spacing:.1em;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:1px dashed var(--line);border-radius:10px;padding:12px 16px;background:var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:18px;text-decoration:none;border:0;cursor:pointer}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);min-height:44px;font-size:15px}
+.fine{font-size:15px;color:var(--mute)}
+.hidden{display:none}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><b>KeyCalm Music</b></header>
+<main>
+<section id="loading"><h1>Thank you!</h1><p><span class="spin"></span>Confirming your purchase. This takes a second or two.</p></section>
+
+<section id="ok" class="hidden">
+<h1>You're all set.</h1>
+<p>Here's your key. We've also emailed it to <b id="email"></b> so you can find it again on any device.</p>
+<div class="card">
+<div class="label">Your key</div>
+<div class="key"><span id="key">KC-····-····-····</span><button class="btn ghost" id="copy" type="button">Copy</button></div>
+</div>
+<p><a class="btn" id="open" href="/app.html">Open KeyCalm Music</a></p>
+<p>This button unlocks KeyCalm Music on this device. On another phone or computer, open <a href="/app.html">keycalmmusic.com/app.html</a>, tap <b>I have a key</b>, and enter the email you paid with and this key once.</p>
+<p class="fine" id="mailnote">Didn't get the email? Check your spam folder, or use "Send my key again" on the app's unlock screen.</p>
+</section>
+
+<section id="fail" class="hidden">
+<h1>We couldn't show your key here.</h1>
+<p id="failmsg"></p>
+<p>If you were charged, your purchase is safe. Email <a href="mailto:hello@keycalmmusic.com">hello@keycalmmusic.com</a> (hello@keycalmmusic.com) with the email you paid with, and we'll send your key.</p>
+</section>
+</main>
+<script>
+{
+const show=id=>{for(const x of['loading','ok','fail'])document.getElementById(x).classList.toggle('hidden',x!==id)};
+const sid=new URLSearchParams(location.search).get('session_id');
+(async()=>{
+ if(!sid){document.getElementById('failmsg').textContent='This page needs to be opened from the checkout.';show('fail');return}
+ try{
+  const r=await fetch('/.netlify/functions/activate?session_id='+encodeURIComponent(sid));
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'');
+  document.getElementById('email').textContent=j.email;
+  document.getElementById('key').textContent=j.key;
+  document.getElementById('open').href=j.appUrl+'#unlock='+encodeURIComponent(btoa(j.email+'|'+j.key));
+  if(!j.emailed)document.getElementById('mailnote').textContent='Our email may not have gone out, so please copy your key now or write it down.';
+  document.getElementById('copy').addEventListener('click',()=>{navigator.clipboard.writeText(j.key).then(()=>{document.getElementById('copy').textContent='Copied'}).catch(()=>{})});
+  history.replaceState(null,'',location.pathname);
+  show('ok');
+ }catch(e){document.getElementById('failmsg').textContent=e.message||'Something went wrong while confirming your purchase.';show('fail')}
+})();
+}
+</script>
+</body>
+</html>

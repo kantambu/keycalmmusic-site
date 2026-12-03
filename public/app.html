@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyCalm Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, gentle, quietly expert — a listening room, not a gadget
+   IDEA: a music score where your tinnitus is the one note every chord shares
+   PICTURE: a sea-blue score band; the tinnitus pitch is a glowing thread, each chord a column of notes touching it
+   COLOUR and TYPE: deep sea blue field, linen ground, one coral accent for "your note"; Spectral + Instrument Sans
+   LAYOUT: title, score picture, then three calm steps in one column (find pitch, shape music, play) */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5f0,#10151c);--ink:light-dark(#18202b,#e8ebef);--mute:light-dark(#5b6573,#9aa5b3);
+--card:light-dark(#ffffff,#171f29);--line:light-dark(#dcd8cf,#2a3441);
+--acc:light-dark(#c9492f,#ff8a6b);--sea:light-dark(#1f4e63,#0b2330);--seaInk:#eef6f9;--seaMute:#a9c6d3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px;margin-bottom:6px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.hero{background:var(--sea);color:var(--seaInk)}
+.hero p{color:var(--seaMute);max-width:60ch;margin:10px 0 0}
+.wrap{max-width:860px;margin:0 auto}
+.fig{position:relative;height:clamp(220px,34vw,300px);margin-top:24px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.readout{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;color:var(--seaMute);font-size:15px}
+.readout b{color:var(--seaInk);font-size:20px;font-weight:600;display:block;white-space:nowrap}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.step p{margin:4px 0 14px;color:var(--mute)}
+.num{color:var(--acc);font-weight:600;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+input[type=number],select{font:16px "Instrument Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=number]{width:120px}
+button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.big{width:100%;font-size:18px;min-height:56px;background:var(--acc);border-color:var(--acc);color:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.seg button{flex:1 1 140px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 18px}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.status{margin-top:12px;font-size:15px;color:var(--mute);min-height:1.5em}
+.left{margin-top:8px;font-size:15px;color:var(--mute)}
+.left b{color:var(--acc);font-size:20px;font-variant-numeric:tabular-nums;margin-inline-start:4px}
+.file{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;margin:0}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.file.alt{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+#shuf.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tracks{list-style:none;padding:0;margin:14px 0 0}
+.tracks li{border-top:1px solid var(--line);padding:12px 0}
+.tracks li.now .tn{color:var(--acc)}
+.tn{font-weight:600;overflow-wrap:anywhere}
+.fi{font-size:14px;color:var(--mute)}
+.hero .tag{color:var(--seaInk);font-family:Spectral,Georgia,serif;font-size:clamp(19px,2.4vw,23px);line-height:1.3;margin-top:10px}
+.aboutLink{color:var(--seaInk);font-weight:600;white-space:nowrap}
+.about{margin:8px 0 28px}
+.about h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:8px}
+.about details{border-top:1px solid var(--line)}
+.about details:last-of-type{border-bottom:1px solid var(--line)}
+.about summary{cursor:pointer;font-weight:600;font-size:17px;padding:14px 0;min-height:44px;list-style-position:outside}
+.about summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.about .a{padding:0 0 16px;color:var(--ink)}
+.about .a p{margin:0 0 10px}
+.about dl{margin:0 0 10px}.about dt{font-weight:600;margin-top:10px}.about dd{margin:2px 0 0;color:var(--mute)}
+.remind{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:10px;padding:10px 14px;margin:10px 0 4px;font-size:15px}
+.hist{margin-top:14px}
+.hrow{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:6px}
+.bars{display:grid;gap:3px}.bar{height:8px;border-radius:4px;background:var(--acc)}.bar.b{background:var(--mute);opacity:.6}
+.legend{font-size:13px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+.about ul{margin:0 0 10px;padding-left:20px}.about li{margin-bottom:8px}
+.src{font-size:14px;color:var(--mute)}.src a{color:inherit}
+.ta,.tx{width:100%;font:16px "Instrument Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.tx{min-height:44px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:14px 0 4px}
+.ck input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--acc)}
+.trialLine{margin:10px 0 0;font-size:15px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.trialTag{font-weight:600;color:var(--ink)}
+.linkbtn{background:none;border:0;padding:0 2px;min-height:44px;color:var(--acc);text-decoration:underline;font-weight:600}
+#unlock{position:fixed;inset:0;z-index:50;background:rgba(10,15,24,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#unlock[hidden]{display:none}
+.ucard{background:var(--card);color:var(--ink);border-radius:16px;padding:24px;max-width:460px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ucard p{color:var(--mute)}
+a.buy{display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;font-weight:600}
+.mono{font-family:Consolas,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+.umsg{min-height:1.5em;font-size:15px;color:var(--acc);margin:10px 0}
+.umsg.good{color:light-dark(#1d7a4f,#6fd3a0)}
+.safe{border-left:3px solid var(--acc);padding:4px 0 4px 14px;color:var(--mute);font-size:15px}
+.dot{transition:transform .9s ease,opacity .6s}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+<h1>KeyCalm Music</h1>
+<p class="tag">Music tuned to your tinnitus, so it can settle into the background.</p>
+<p>Your tinnitus becomes the one note every chord shares. Instead of clashing with the music, the ringing becomes part of the harmony. <a class="aboutLink" href="#about">About this app</a></p>
+<div class="fig"><svg id="score" role="img" aria-label="Score showing your tinnitus note as a line that every chord touches"></svg></div>
+<div class="readout">
+<div>Your tone<b id="rNote">—</b></div>
+<div>Music key<b id="rKey">—</b></div>
+<div>Tuning<b id="rTune">—</b></div>
+<div>Now playing<b id="rChord">—</b></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<div class="step">
+<div class="num">Step 1</div><h2>Match your tinnitus pitch</h2>
+<div class="remind" id="pitchRemind" hidden></div>
+<p>Play the test tone very quietly and slide until it sounds most like your ringing. Pitch matching is easy to get wrong by a full octave, so also compare the ½× and 2× versions.</p>
+<input type="range" id="slider" min="0" max="1000" step="1" aria-label="Tinnitus frequency">
+<div class="row">
+<input type="number" id="hz" min="200" max="14000" step="1" aria-label="Frequency in hertz"><span>Hz</span>
+<button id="dn" aria-label="Lower slightly">−</button><button id="up" aria-label="Raise slightly">+</button>
+<button id="half">½×</button><button id="dbl">2×</button>
+<button id="test">Play test tone</button>
+</div>
+</div>
+
+<div class="step">
+<div class="num">Step 2</div><h2>Choose your music</h2>
+<div class="seg" id="srcSeg"><button data-v="gen">Generated music</button><button data-v="mine">My own music</button></div>
+<div id="genBox">
+<p>Choose the role your tinnitus plays in the harmony.</p>
+<div class="seg" id="roleSeg">
+<button data-v="tonic">Home note (tonic)</button><button data-v="fifth">Fifth (open, floating)</button>
+</div>
+<div class="seg" id="moodSeg">
+<button data-v="major">Bright (major)</button><button data-v="minor">Reflective (minor)</button>
+</div>
+</div>
+<div id="mineBox" hidden>
+<p>Add songs from your device. They are never uploaded. Each song's key is detected, then the song is retuned by a tiny amount so your tinnitus lands exactly on a note of that key.</p>
+<div class="row">
+<label class="file">Add songs<input type="file" id="files" accept="audio/*" multiple></label>
+<label class="file alt">Add a folder<input type="file" id="folder" webkitdirectory multiple></label>
+<button id="shuf" aria-pressed="false">Shuffle</button>
+<button id="clear">Clear list</button>
+</div>
+<div class="fi" id="listInfo" style="margin-top:10px"></div>
+<label for="fit">Fit your tinnitus to</label>
+<select id="fit"><option value="near">Nearest note in the key (smallest change)</option><option value="tonic">Home note of the song</option><option value="fifth">Fifth of the song</option></select>
+<ul id="tracks" class="tracks"></ul>
+<p class="note">Your list is saved in this browser on this device, so it's there next time. Songs play one after another and the list repeats until the session ends. Retuning works like a turntable: a small pitch change also changes speed slightly. The nearest fit usually stays under 3%. If a detected key sounds wrong, pick the right one from the list.</p>
+</div>
+<div class="grid">
+<div><label for="anchor">Tinnitus Anchor Tone</label>
+<select id="anchor"><option value="0">Off</option><option value="2">Fade out after 2 min</option><option value="5">Fade out after 5 min</option><option value="10">Fade out after 10 min</option><option value="-1">Keep on</option></select></div>
+<div><label for="anchorLvl">Tinnitus Anchor Tone level</label><input type="range" id="anchorLvl" min="0" max="100" value="30"></div>
+<div><label for="len">Session length</label>
+<select id="len"><option value="10">10 minutes</option><option value="20">20 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select>
+<div class="left" aria-live="off"><span id="leftLbl">Time left</span> <b id="left">30:00</b></div></div>
+<div><label for="vol">Music volume</label><input type="range" id="vol" min="0" max="100" value="45"></div>
+</div>
+<p class="note">The Tinnitus Anchor Tone plays a faint tone at your exact pitch so your brain links the ringing to the music, then fades out and leaves your tinnitus to carry that note alone.</p>
+</div>
+
+<div class="step">
+<div class="num">Step 3</div><h2>Listen</h2>
+<p>Headphones or a good speaker, at a soft level, a little below your tinnitus.</p>
+<button class="big" id="play">Play music</button>
+<p class="trialLine"><span id="trialTag" class="trialTag" hidden></span> <button type="button" class="linkbtn" id="enterKey">I have a key</button></p>
+<div class="row" id="transport" style="margin-top:10px" hidden><button id="prev">Previous song</button><button id="next">Next song</button></div>
+<div class="status" id="status" aria-live="polite"></div>
+</div>
+
+<div class="step" id="checkin">
+<div class="num">Weekly</div><h2>Check-in</h2>
+<p>Once a week, rate your tinnitus right now. Over time, the trend shows how things are going for you.</p>
+<div class="remind" id="ciRemind" hidden></div>
+<div class="grid">
+<div><label for="ciLoud">How loud is your tinnitus today? <b id="ciLoudV">5</b>/10</label><input type="range" id="ciLoud" min="0" max="10" value="5"></div>
+<div><label for="ciBother">How much does it bother you today? <b id="ciBotherV">5</b>/10</label><input type="range" id="ciBother" min="0" max="10" value="5"></div>
+</div>
+<button id="ciSave" style="margin-top:12px">Save check-in</button>
+<div id="ciHist" class="hist"></div>
+<button id="shareOpen" style="margin-top:14px">Share my results</button>
+<div id="sharePanel" hidden>
+<h2 style="margin-top:18px">Share your results</h2>
+<p>Your results help us improve KeyCalm and help other people with tinnitus decide whether it's right for them. Sharing is always your choice.</p>
+<form name="keycalm-results" id="shareForm" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+<input type="hidden" name="form-name" value="keycalm-results">
+<p hidden><label>Leave this empty <input name="bot-field"></label></p>
+<input type="hidden" name="checkins" id="fCheckins">
+<input type="hidden" name="usage" id="fUsage">
+<input type="hidden" name="settings" id="fSettings">
+<div class="fi" id="sharePreview" style="white-space:pre-line;margin-bottom:10px"></div>
+<label for="fComment">What have you noticed? <span class="fi">(optional)</span></label>
+<textarea name="comment" id="fComment" rows="4" class="ta"></textarea>
+<label for="fEmail">Your email <span class="fi">(optional, only if you're happy for us to contact you)</span></label>
+<input type="email" name="email" id="fEmail" class="tx" autocomplete="email">
+<label class="ck"><input type="checkbox" name="quote_ok" value="yes" id="fQuote"> You may quote my comment on the KeyCalm website</label>
+<label for="fName">Name to show with a quote <span class="fi">(optional, for example "Maria T., Ohio")</span></label>
+<input type="text" name="quote_name" id="fName" class="tx" autocomplete="off">
+<label class="ck"><input type="checkbox" name="consent" value="yes" id="fConsent" required> I agree to send these results to the KeyCalm team</label>
+<p class="fi">This sends your check-in ratings, how long and how often you've used KeyCalm, your tinnitus pitch and settings, and anything you type above. Your name is never sent unless you type one, and your email only if you add it. We use what you send only to improve KeyCalm and, if you tick the box, to share your comment.</p>
+<button type="submit" class="big" id="fSend">Send my results</button>
+<div class="status" id="shareStatus" aria-live="polite"></div>
+</form>
+</div>
+<p class="fi" style="margin-top:14px">Questions? Email <a href="mailto:hello@keycalmmusic.com">hello@keycalmmusic.com</a></p>
+</div>
+
+<section class="about" id="about" aria-labelledby="aboutH">
+<h2 id="aboutH">About this app</h2>
+<p class="note" style="margin-bottom:14px">Answers to common questions, and what every setting does.</p>
+
+<details><summary>What is KeyCalm Music?</summary><div class="a">
+<p>Most music clashes with tinnitus at random, so the ringing keeps sounding out of place and pulls your attention. KeyCalm Music does the opposite: it tunes the music so your tinnitus pitch is a note that belongs in the harmony. Musicians call a steady note like this a drone or pedal tone, like the long note in bagpipe music.</p>
+<p>The idea is that a sound your brain hears as "part of the music" is easier to treat as background than a sound it hears as an alarm.</p></div></details>
+
+<details><summary>Is this a treatment for tinnitus?</summary><div class="a">
+<p>No. It's an experimental listening tool built on a simple idea, not a medical treatment, and it hasn't been tested in clinical studies. It doesn't cancel or remove tinnitus. If your tinnitus is new, changes suddenly, is in one ear only, or comes with hearing loss or dizziness, see a doctor or audiologist.</p></div></details>
+
+<details><summary>Step 1: How do I match my tinnitus pitch?</summary><div class="a">
+<dl>
+<dt>Slider and Hz box</dt><dd>Set the pitch. Slide for big moves, or type an exact number in hertz (Hz).</dd>
+<dt>− and +</dt><dd>Nudge the pitch down or up by a tiny step (about one-tenth of a semitone) for fine matching.</dd>
+<dt>½× and 2×</dt><dd>Jump down or up one octave. People often match a pitch one octave off, so compare all three and keep the one that sounds most like your ringing.</dd>
+<dt>Play test tone</dt><dd>Plays a quiet tone at the current pitch while you adjust. Tap again to stop it.</dd>
+</dl>
+<p>Tips: match in a quiet room, keep the tone soft, and take breaks. Tinnitus pitch can shift from day to day, so re-check it now and then. The app remembers your last pitch on this device.</p></div></details>
+
+<details><summary>Step 2: Generated music settings</summary><div class="a">
+<dl>
+<dt>Home note (tonic)</dt><dd>Your tinnitus becomes the music's home note, the note the music always comes back to. It feels settled and grounded.</dd>
+<dt>Fifth (open, floating)</dt><dd>Your tinnitus becomes the fifth of the key. It still fits every chord but feels more open and floating.</dd>
+<dt>Bright (major) / Reflective (minor)</dt><dd>The mood of the music. Both keep your tinnitus inside every chord.</dd>
+</dl>
+<p>The music is created live and never repeats exactly: soft chords, a low bass, and a few gentle bell notes, several of which land on your tinnitus pitch.</p></div></details>
+
+<details><summary>Step 2: Using my own music</summary><div class="a">
+<dl>
+<dt>Add songs / Add a folder</dt><dd>Add music files from your device. Add a folder loads a whole music folder on a computer; most phones show the regular file picker instead.</dd>
+<dt>Key detection</dt><dd>The app listens to each song and works out its key. If a key looks wrong, choose the right one from the list under the song.</dd>
+<dt>Fit your tinnitus to</dt><dd><b>Nearest note in the key</b> retunes each song by the smallest possible amount, usually under 3% faster or slower, so your tinnitus lands on a note of that key. <b>Home note</b> and <b>Fifth</b> place your tinnitus on those specific notes, which can mean a bigger, noticeable change in speed.</dd>
+<dt>The line under each song</dt><dd>Shows which note your tinnitus becomes, how much the song is retuned (in cents, hundredths of a semitone), and how much faster or slower it plays.</dd>
+<dt>Shuffle</dt><dd>Plays your list in random order.</dd>
+<dt>Play this / Remove</dt><dd>Start a song right away, or take it off the list.</dd>
+<dt>Previous song / Next song</dt><dd>Appear under Play while your music is playing.</dd>
+<dt>Clear list</dt><dd>Removes every song. Tap twice to confirm.</dd>
+</dl>
+<p>Why the speed changes: the app retunes songs the way a turntable does, so a small change in pitch also changes speed slightly.</p></div></details>
+
+<details><summary>What is the Tinnitus Anchor Tone?</summary><div class="a">
+<p>A faint, steady tone at exactly your tinnitus pitch, played under the music. At the start of a session it helps your brain connect the ringing with the music. Then it fades away and your tinnitus carries that note alone.</p>
+<dl>
+<dt>Off</dt><dd>No anchor tone. Your tinnitus fills that role from the start.</dd>
+<dt>Fade out after 2, 5 or 10 min</dt><dd>The anchor plays for that long, then fades out over about a minute and a half.</dd>
+<dt>Keep on</dt><dd>The anchor stays for the whole session.</dd>
+<dt>Tinnitus Anchor Tone level</dt><dd>How loud the anchor is. Keep it soft, at or below your tinnitus, never louder.</dd>
+</dl></div></details>
+
+<details><summary>Session length, time left and volume</summary><div class="a">
+<dl>
+<dt>Session length</dt><dd>How long the music plays: 10, 20, 30 or 60 minutes. The music fades out gently over the last 20 seconds.</dd>
+<dt>Time left</dt><dd>Counts down while music plays. When stopped, it shows the length of the session you picked.</dd>
+<dt>Music volume</dt><dd>Aim for soft, a little below your tinnitus, so you can still hear it blending with the music. You can change the volume while it plays.</dd>
+</dl></div></details>
+
+<details><summary>What do the picture and the numbers at the top show?</summary><div class="a">
+<dl>
+<dt>The picture</dt><dd>The coral line is your tinnitus note. Each column is a chord (or, with your own music, the song's scale). Coral dots are notes that match your tinnitus, showing that it belongs in the harmony.</dd>
+<dt>Your tone</dt><dd>The musical note closest to your pitch, plus how far off it is in cents. For example, 4000 Hz is B7 +21¢.</dd>
+<dt>Music key</dt><dd>The key of the generated music, or of the song playing.</dd>
+<dt>Tuning</dt><dd>For generated music, the tuning used so your note is exact (standard tuning is A = 440 Hz). For your own songs, how much the song is retuned.</dd>
+<dt>Now playing</dt><dd>The current chord, or the name of the song.</dd>
+</dl></div></details>
+
+<details><summary>How should I use it?</summary><div class="a">
+<p>Many people find a regular routine easiest, such as one 20 to 30 minute session a day in a calm setting. Use headphones or a good speaker at a soft level. Let the music sit in the background rather than listening hard for your tinnitus. It works well alongside other habituation approaches, such as avoiding silence and relaxation practice.</p>
+<p>Stop if your tinnitus gets louder or you feel any discomfort.</p></div></details>
+
+<details><summary>When might I notice a difference?</summary><div class="a">
+<p>KeyCalm Music is new and hasn't been tested in clinical studies, so we can't promise when, or whether, your tinnitus will change.</p>
+<p>Here's what we can share. Many people find the listening itself calming from the first sessions. Approaches that help the brain treat tinnitus as background usually take months of regular use, not days. In research on related sound therapies, first changes often appeared after about three months, and fuller habituation took a year or longer.</p>
+<p>We suggest giving KeyCalm a fair trial: a session most days for about three months, with a weekly check-in so you can see your own trend.</p></div></details>
+
+<details><summary>The research behind KeyCalm</summary><div class="a">
+<p>KeyCalm Music is new, and it hasn't been tested in clinical studies. It brings together ideas that researchers have explored separately and found promising:</p>
+<ul>
+<li><b>Blending tinnitus into music.</b> The Heidelberg Model of Music Therapy, developed in Germany, matches a patient's tinnitus to a note on a musical scale, and its habituation training blends the tinnitus tone into background music. In a controlled trial of 290 patients, 66% of those who received the music therapy improved in a clinically meaningful way, compared with 33% of those who received counseling alone. In a separate long-term follow-up averaging more than two and a half years, about three in four patients who replied reported a reliable drop in tinnitus distress. That follow-up had no comparison group, so the results can't be credited to the therapy alone.</li>
+<li><b>Sound set to blend with tinnitus.</b> Tinnitus Retraining Therapy uses a "mixing point," the level where outside sound and tinnitus start to blend, to support habituation. A 2022 randomized trial using this blending level found that more daily listening was linked to larger improvements.</li>
+<li><b>Sound customized to your tinnitus pitch.</b> Researchers at the University of California, Irvine reported that sound built around each person's matched tinnitus pitch reduced the loudness and annoyance of tinnitus. A 2025 study noted that pitch-matched sound and notched music take opposite approaches, yet both have shown positive results.</li>
+<li><b>Music combined with tones tied to tinnitus pitch.</b> A small 2026 pilot study in Chile mixed tones based on each person's tinnitus pitch into music they chose. After 12 weeks, tinnitus handicap scores fell in that group but not in the comparison group.</li>
+</ul>
+<p><b>What this means for you.</b> Researchers see promise in these approaches, but getting clear answers takes years of studies. We believe there is good reason to try KeyCalm now: it builds on approaches with encouraging results, and listening to music at a soft volume carries little risk. Many people with tinnitus would gladly join a study of an approach like this if one were available. Until one is, KeyCalm lets you try it for yourself and follow your own results with the weekly check-in.</p>
+<p>If you choose to share how it goes, your experience helps us improve KeyCalm and helps other people with tinnitus decide whether it's right for them.</p>
+<p><b>Why we remind you to re-check your pitch.</b> Researchers in Heidelberg found that tinnitus pitch can shift noticeably from day to day, and recommend re-checking it often during pitch-based sound therapy. KeyCalm reminds you when it has been more than a week.</p>
+<p class="src">Sources:<br>
+Argstatter H, et al. Long-term effects of the "Heidelberg Model of Music Therapy" in patients with chronic tinnitus. <i>Int J Clin Exp Med</i>, 2012. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3443887/">Read</a><br>
+Argstatter H, et al. The effectiveness of neuro-music therapy according to the Heidelberg model compared to a single session of educational counseling as treatment for tinnitus: a controlled trial. <i>J Psychosom Res</i>, 2015. <a href="https://doi.org/10.1016/j.jpsychores.2014.08.012">Read</a><br>
+Jin IK, et al. The impact of daily hours of sound therapy on tinnitus relief for people with chronic tinnitus: a randomized controlled study. <i>J Speech Lang Hear Res</i>, 2022. <a href="https://pubs.asha.org/doi/10.1044/2022_JSLHR-21-00651">Read</a><br>
+Mahboubi H, Ziai K, Djalilian HR. Customized web-based sound therapy for tinnitus. <i>Int Tinnitus J</i>, 2012. <a href="https://www.tinnitusjournal.com/abstract/customized-webbased-sound-therapy-for-tinnitus-5833.html">Read</a><br>
+Tang D, et al. Digital frequency customized relieving sound for chronic subjective tinnitus management. <i>J Med Internet Res</i>, 2025. <a href="https://www.jmir.org/2025/1/e60150">Read</a><br>
+Henriquez PI, et al. Personalized music-embedded sound therapy based on gating modulation and neural decoupling reduces tinnitus severity. <i>Brain Sciences</i>, 2026. <a href="https://www.mdpi.com/2076-3425/16/6/644">Read</a><br>
+Hutter E, et al. Music therapy for chronic tinnitus: variability of tinnitus pitch in the course of therapy. <i>J Am Acad Audiol</i>, 2014. <a href="https://www.thieme-connect.de/products/ejournals/abstract/10.3766/jaaa.25.4.5">Read</a></p>
+</div></details>
+
+<details><summary>Weekly check-in and pitch reminder</summary><div class="a">
+<dl>
+<dt>Weekly check-in</dt><dd>Rate how loud your tinnitus is and how much it bothers you, each from 0 to 10. Your ratings are saved on this device and shown as a simple history, newest first. You'll see a reminder when a check-in is due.</dd>
+<dt>Pitch reminder</dt><dd>If you haven't matched your pitch in more than a week, Step 1 reminds you to re-check it before listening.</dd>
+</dl></div></details>
+
+<details><summary>How much does it cost, and how does the free trial work?</summary><div class="a">
+<p>You can try KeyCalm Music free for 3 sessions. A session starts each time you press Play. After that, KeyCalm Music is <b>$49.95 once</b>. There's no subscription, and one purchase works on all your devices.</p>
+<p>After you buy, you'll see your key on screen and receive it by email. The app unlocks on that device automatically. On another phone or computer, tap <b>I have a key</b> and enter the email you paid with and your key once. Lost your key? Use <b>Send my key again</b> on the unlock screen, or email hello@keycalmmusic.com.</p></div></details>
+
+<details><summary>Are my songs and settings private?</summary><div class="a">
+<p>Yes. Your songs are never uploaded. They, your song list, your pitch and your settings are saved only in this browser on this device. A list built on your phone won't appear on your computer. Clearing your browser data removes them.</p>
+<p>Nothing is sent to us unless you choose <b>Share my results</b> in the check-in section. That form shows exactly what will be sent, and your email and comments are optional. Questions about privacy? Email hello@keycalmmusic.com.</p></div></details>
+
+<details><summary>What do I need to use it?</summary><div class="a">
+<p>A current web browser such as Chrome, Edge, Safari or Firefox, and headphones or speakers. On some phones the sound may stop if the screen locks, so keep the screen on during a session.</p></div></details>
+</section>
+<p class="safe">This is an experimental listening tool, not a medical treatment. Keep the volume low. Stop if your tinnitus gets louder or you feel any discomfort, and talk with an audiologist about sound therapy that fits you.</p>
+</div></section>
+
+<div id="unlock" hidden role="dialog" aria-modal="true" aria-labelledby="unlockH">
+<div class="ucard">
+<h2 id="unlockH">Unlock KeyCalm Music</h2>
+<p id="uLede"></p>
+<a class="big buy" id="uBuy" href="https://keycalmmusic.com/#buy">Get KeyCalm Music · $49.95 once</a>
+<p class="fi" style="margin-top:16px">Already bought it? Enter the email you paid with and the key from your purchase email. You only do this once on each device.</p>
+<form id="uForm" novalidate>
+<label for="uEmail">Email</label><input type="email" id="uEmail" class="tx" autocomplete="email">
+<label for="uKey">Key</label><input type="text" id="uKey" class="tx mono" placeholder="KC-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<div class="umsg" id="uMsg" aria-live="polite"></div>
+<div class="row"><button type="submit" class="on" id="uGo">Unlock</button><button type="button" id="uResend">Send my key again</button><button type="button" id="uClose">Close</button></div>
+</form>
+</div></div>
+<script>
+{
+const NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const PROG={
+ major:{tonic:{c:[[0,4,7],[-3,0,4],[5,9,12],[2,5,9,12]],s:['','m','','m7']},
+        fifth:{c:[[0,4,7],[4,7,11],[5,9,12,19],[7,11,14]],s:['','m','add9','']}},
+ minor:{tonic:{c:[[0,3,7],[-4,0,3],[5,8,12],[0,3,7,10]],s:['m','','m','m7']},
+        fifth:{c:[[0,3,7],[3,7,10],[5,8,12,19],[7,10,14]],s:['m','','madd9','m']}}};
+const SCALE={major:[0,2,4,7,9,12,14,16,19],minor:[0,3,5,7,10,12,15,17,19]};
+const CHORD=8;
+const SCL={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
+const DEG=['home note','2nd','3rd','4th','5th','6th','7th'];
+const PRI=[0,.3,.1,.2,.05,.25,.4];
+const KK={major:[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],minor:[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17]};
+const tracks=[];let ti=0,audio=null;
+const keyName=k=>`${NAMES[k.pc]} ${k.mode}`;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={f:4000,role:'tonic',mood:'major',src:'gen',fit:'near',shuffle:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem('inkey')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('inkey',JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const clampF=f=>Math.min(14000,Math.max(200,f));
+const toSlider=f=>Math.round(1000*Math.log(f/200)/Math.log(70));
+const fromSlider=v=>200*Math.pow(70,v/1000);
+
+function analyze(f){const n=12*Math.log2(f/440),k=Math.round(n);
+ const pc=((k+9)%12+12)%12;return{k,pc,cents:Math.round((n-k)*100),oct:Math.floor((k+9)/12)+4,refA:f/Math.pow(2,k/12)}}
+function plan(){const a=analyze(st.f);const tonicPc=st.role==='tonic'?a.pc:(a.pc+5)%12;
+ const p=PROG[st.mood][st.role];const s0=tonicPc-9-12;
+ return{a,tonicPc,p,s0,drone:st.role==='tonic'?[0,12]:[7,19],fr:s=>a.refA*Math.pow(2,s/12)}}
+
+let cur=-1;
+function render(){
+ const P=plan(),a=P.a;
+ $('hz').value=Math.round(st.f);$('slider').value=toSlider(st.f);
+ $('rNote').textContent=`${NAMES[a.pc]}${a.oct} (${a.cents>=0?'+':''}${a.cents}¢)`;
+ $('rKey').textContent=`${NAMES[P.tonicPc]} ${st.mood}`;
+ $('rTune').textContent=`A = ${a.refA.toFixed(1)} Hz`;
+ if(st.src==='mine'){const t=tracks[ti];if(t&&t.key){const fit=fitFor(t.key);$('rKey').textContent=keyName(t.key);$('rTune').textContent=`${fit.shift>=0?'+':''}${Math.round(fit.shift*100)}¢ retune`}else{$('rKey').textContent=tracks.length?'Detecting…':'Add a song';$('rTune').textContent='—'}}
+ $('genBox').hidden=st.src!=='gen';$('mineBox').hidden=st.src!=='mine';$('fit').value=st.fit;
+ renderTracks();listInfo();$('transport').hidden=!(st.src==='mine'&&timer);if(audio&&tracks[ti]&&tracks[ti].key){const r=fitFor(tracks[ti].key).rate;audio.playbackRate=r;audio.defaultPlaybackRate=r}
+ for(const g in SEGS)for(const b of $(g).children){const on=b.dataset.v===st[SEGS[g]];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+ drawScore();save();
+}
+const SEGS={roleSeg:'role',moodSeg:'mood',srcSeg:'src'};
+function view(){
+ if(st.src==='mine'){const t=tracks[ti];
+  if(t&&t.key){const fit=fitFor(t.key),sc=SCL[t.key.mode],d=sc[fit.deg];return{cols:[[...sc,12]],drone:d+12<=21?[d,d+12]:[d-12,d],labels:[keyName(t.key)]}}
+  return{cols:[],drone:[0,12],labels:[]}}
+ const P=plan();return{cols:P.p.c,drone:P.drone,labels:P.p.c.map((ch,i)=>NAMES[(P.tonicPc+ch[0]+120)%12]+P.p.s[i])}}
+function fitFor(k){const tp=((12*Math.log2(st.f/440)+9)%12+12)%12;
+ const c=st.fit==='tonic'?[0]:st.fit==='fifth'?[4]:[0,1,2,3,4,5,6];let b=null;
+ for(const i of c){const t=(k.pc+SCL[k.mode][i])%12;let sh=tp-t;sh=((sh+6)%12+12)%12-6;
+  const cost=Math.abs(sh)+(st.fit==='near'?PRI[i]:0);if(!b||cost<b.cost)b={deg:i,shift:sh,cost}}
+ b.rate=Math.pow(2,b.shift/12);return b}
+function renderTracks(){
+ const opts=k=>['major','minor'].flatMap(m=>NAMES.map((n,p)=>`<option value="${p}-${m}"${k.pc===p&&k.mode===m?' selected':''}>${n} ${m}</option>`)).join('');
+ $('tracks').innerHTML=tracks.map((t,i)=>{let info='Detecting key…';
+  if(t.err)info='Could not read this file';
+  else if(t.key){const f=fitFor(t.key),pct=(f.rate-1)*100;info=`Your tinnitus = ${DEG[f.deg]} of ${keyName(t.key)} · ${f.shift>=0?'+':''}${Math.round(f.shift*100)}¢ · ${Math.abs(pct).toFixed(1)}% ${pct>=0?'faster':'slower'}${Math.abs(pct)>5?' (noticeable, try Nearest note)':''}`}
+  return `<li class="${i===ti?'now':''}"><div class="tn">${esc(t.name)}</div><div class="fi">${info}</div><div class="row" style="margin-top:8px">${t.key?`<select data-k="${i}" aria-label="Key of ${esc(t.name)}">${opts(t.key)}</select>`:''}${t.err?'':`<button data-play="${i}">Play this</button>`}<button data-rm="${i}">Remove</button></div></li>`}).join('')}
+function pear(a,b){let ma=0,mb=0;for(let i=0;i<12;i++){ma+=a[i];mb+=b[i]}ma/=12;mb/=12;let n=0,da=0,db=0;
+ for(let i=0;i<12;i++){const x=a[i]-ma,y=b[i]-mb;n+=x*y;da+=x*x;db+=y*y}return n/Math.sqrt(da*db||1)}
+function fft(re,im){const n=re.length;
+ for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),h=len/2;
+  for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<h;j++){const k=i+j+h,vr=re[k]*cr-im[k]*ci,vi=re[k]*ci+im[k]*cr;
+   re[k]=re[i+j]-vr;im[k]=im[i+j]-vi;re[i+j]+=vr;im[i+j]+=vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+async function detectKey(file){
+ const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new AC(1,44100,44100),ab=await file.arrayBuffer();
+ const buf=await new Promise((res,rej)=>{const p=oc.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});
+ const sr=buf.sampleRate,c0=buf.getChannelData(0),c1=buf.numberOfChannels>1?buf.getChannelData(1):null;
+ const N=8192,frames=Math.max(1,Math.min(200,Math.floor(c0.length/N)-1)),step=Math.floor((c0.length-N)/frames);
+ const chroma=new Float64Array(12),re=new Float64Array(N),im=new Float64Array(N),win=new Float64Array(N).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/N)),bins=[];
+ for(let k=1;k<N/2;k++){const fr=k*sr/N;if(fr>=60&&fr<=2000)bins.push([k,((Math.round(12*Math.log2(fr/440))+9)%12+12)%12])}
+ for(let f=0;f<frames;f++){const o=f*step;for(let i=0;i<N;i++){re[i]=(c1?(c0[o+i]+c1[o+i])/2:c0[o+i])*win[i];im[i]=0}
+  fft(re,im);for(const[k,pc]of bins)chroma[pc]+=Math.hypot(re[k],im[k]);
+  if(f%20===19)await new Promise(r=>setTimeout(r,0))}
+ let best={pc:0,mode:'major'},bs=-2;
+ for(const mode of['major','minor'])for(let p=0;p<12;p++){const r=pear(chroma,Array.from({length:12},(_,i)=>KK[mode][(i-p+12)%12]));if(r>bs){bs=r;best={pc:p,mode}}}
+ return best}
+const svg=$('score');
+function drawScore(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const V=view(),lo=-6,hi=21,y=o=>H-18-(o-lo)/(hi-lo)*(H-36);
+ let h='';
+ for(let i=0;i<5;i++){const yy=H*0.2+i*H*0.15;h+=`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="#a9c6d3" stroke-opacity=".18"/>`}
+ for(const d of V.drone){h+=`<line x1="0" x2="${W}" y1="${y(d)}" y2="${y(d)}" stroke="var(--acc)" stroke-width="3" stroke-opacity=".9"/>`}
+ h+=`<text x="4" y="${y(Math.max(...V.drone))-10}" fill="#eef6f9" font-size="13">your tinnitus note</text>`;
+ const n=V.cols.length,r=Math.max(7,Math.min(12,W/60));
+ V.cols.forEach((ch,i)=>{const x=W*(i+1)/(n+1),act=i===cur||st.src==='mine';
+  h+=`<line x1="${x}" x2="${x}" y1="${y(Math.min(...ch))}" y2="${y(Math.max(...ch))}" stroke="#eef6f9" stroke-opacity="${act?.7:.25}" stroke-width="2"/>`;
+  for(const o of ch){const isD=V.drone.some(d=>((o-d)%12+12)%12===0);
+   h+=`<circle class="dot" cx="0" cy="0" r="${act?r*1.25:r}" style="transform:translate(${x}px,${y(o)}px)" fill="${isD?'var(--acc)':'#eef6f9'}" fill-opacity="${act?1:.55}" stroke="${isD?'#fff':'none'}" stroke-width="2"/>`}
+  const lab=W<520&&st.src!=='mine'?(i+1):esc(V.labels[i]);
+  h+=`<text x="${x}" y="${H-2}" fill="#a9c6d3" font-size="13" text-anchor="middle">${lab}</text>`});
+ svg.innerHTML=h;
+}
+const ro=new ResizeObserver(drawScore);ro.observe(svg);
+
+/* ---------- audio ---------- */
+let playStart=0,ctx=null,master,bus,timer=null,nextT=0,ci=0,anchorG=null,testO=null,testG=null,endT=0,stopTO=null;
+function ensure(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)();
+ master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+ bus=ctx.createGain();bus.connect(master);
+ const rv=ctx.createConvolver(),len=ctx.sampleRate*3.5,ir=ctx.createBuffer(2,len,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+ rv.buffer=ir;const wet=ctx.createGain();wet.gain.value=.55;bus.connect(rv);rv.connect(wet);wet.connect(master)}
+const volG=()=>Math.pow($('vol').value/100,2)*0.9;
+function pad(f,t,dur,g){const o1=ctx.createOscillator(),o2=ctx.createOscillator(),lp=ctx.createBiquadFilter(),gn=ctx.createGain();
+ o1.type='triangle';o2.type='sine';o1.frequency.value=f;o2.frequency.value=f;o1.detune.value=-5;o2.detune.value=5;
+ lp.type='lowpass';lp.frequency.value=1300;
+ gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+2.5);gn.gain.setValueAtTime(g,t+dur-.5);gn.gain.linearRampToValueAtTime(0,t+dur+2.5);
+ o1.connect(lp);o2.connect(lp);lp.connect(gn);gn.connect(bus);for(const o of[o1,o2]){o.start(t);o.stop(t+dur+3)}}
+function bell(f,t,g){const o=ctx.createOscillator(),o2=ctx.createOscillator(),gn=ctx.createGain(),g2=ctx.createGain();
+ o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.01;g2.gain.value=.18;
+ gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+3.5);
+ o.connect(gn);o2.connect(g2);g2.connect(gn);gn.connect(bus);for(const x of[o,o2]){x.start(t);x.stop(t+3.6)}}
+function sched(){
+ const P=plan();
+ while(nextT<ctx.currentTime+0.6&&nextT<endT){
+  const i=ci%P.p.c.length,ch=P.p.c[i],t=nextT;
+  for(const o of ch)pad(P.fr(P.s0+o),t,CHORD,.05);
+  let b=ch[0];if(b>7)b-=12;pad(P.fr(P.s0-12+b),t,CHORD,.07);
+  const sc=SCALE[st.mood];
+  for(let beat=0;beat<8;beat++){
+   const last=beat===7&&i%2===1;
+   if(last||Math.random()<.35){let d;
+    if(last||Math.random()<.25)d=P.drone[Math.random()<.5?0:1];
+    else{const pool=sc.filter(x=>ch.some(c=>((x-c)%12+12)%12===0)||Math.random()<.4);d=pool[Math.floor(Math.random()*pool.length)]}
+    bell(P.fr(P.s0+12+d),t+beat+Math.random()*.15,.06)}}
+  setTimeout(()=>{cur=i;drawScore();$('rChord').textContent=NAMES[(P.tonicPc+ch[0]+120)%12]+P.p.s[i]},Math.max(0,(t-ctx.currentTime)*1000));
+  nextT+=CHORD;ci++;
+ }
+ const left=Math.max(0,Math.round((endT-ctx.currentTime)/60));
+ $('status').textContent=`Playing · about ${left} min left`;
+}
+function startAnchor(){
+ const m=+$('anchor').value;if(!m)return;
+ const o=ctx.createOscillator();anchorG=ctx.createGain();o.frequency.value=st.f;o.connect(anchorG);anchorG.connect(master);
+ const lvl=Math.pow($('anchorLvl').value/100,2)*0.03,t=ctx.currentTime;
+ anchorG.gain.setValueAtTime(0,t);anchorG.gain.linearRampToValueAtTime(lvl,t+6);
+ if(m>0){anchorG.gain.setValueAtTime(lvl,t+m*60);anchorG.gain.linearRampToValueAtTime(0,t+m*60+90)}
+ o.start(t);o.stop(endT+3);
+}
+let DBH=null;
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('inkey',1);r.onupgradeneeded=()=>r.result.createObjectStore('tracks',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function dbDo(mode,fn){try{const db=DBH||(DBH=await idb());return await new Promise((res,rej)=>{const tx=db.transaction('tracks',mode),r=fn(tx.objectStore('tracks'));tx.oncomplete=()=>res(r?r.result:true);tx.onerror=tx.onabort=()=>rej(tx.error)})}catch(e){return null}}
+async function saveTrack(t){const ok=await dbDo('readwrite',o=>{o.put({id:t.id,name:t.name,blob:t.blob,key:t.key,order:t.order})});if(!ok)$('listInfo').dataset.warn='1',listInfo()}
+function listInfo(){const n=tracks.filter(t=>!t.err).length;
+ $('listInfo').textContent=(n?`${n} song${n>1?'s':''} in your list${st.shuffle?' · shuffle on':''}`:'No songs yet')+($('listInfo').dataset.warn?' · this browser could not save the list for next time':'');
+ $('shuf').classList.toggle('on',st.shuffle);$('shuf').setAttribute('aria-pressed',st.shuffle)}
+function nextIdx(d){const n=tracks.length;if(n<2)return 0;
+ if(st.shuffle&&d>0){let j;do j=Math.floor(Math.random()*n);while(j===ti||tracks[j].err);return j}
+ let j=ti;for(let k=0;k<n;k++){j=(j+d+n)%n;if(!tracks[j].err)return j}return ti}
+async function addFiles(fs){fs=fs.filter(f=>/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|webm)$/i.test(f.name))
+ .sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name));
+ for(const f of fs){const t={id:Date.now()+'-'+Math.random().toString(36).slice(2),name:f.name.replace(/\.[^.]+$/,''),blob:f,url:URL.createObjectURL(f),key:null,order:Date.now()+tracks.length};
+  tracks.push(t);render();try{t.key=await detectKey(f);saveTrack(t)}catch(err){t.err=true}render()}}
+function playTrack(){if(!tracks.length||!ctx)return;ti%=tracks.length;if(tracks[ti].err)ti=nextIdx(1);const t=tracks[ti];
+ if(audio){audio.onended=null;audio.pause()}
+ audio=new Audio(t.url);audio.preservesPitch=false;audio.mozPreservesPitch=false;audio.webkitPreservesPitch=false;
+ const r=t.key?fitFor(t.key).rate:1;audio.defaultPlaybackRate=r;audio.playbackRate=r;
+ const g=ctx.createGain();g.gain.value=1.4;ctx.createMediaElementSource(audio).connect(g);g.connect(master);
+ audio.onended=()=>{ti=nextIdx(1);if(timer)playTrack()};
+ audio.play().catch(()=>{$('status').textContent='Tap Play again to start the song'});
+ $('rChord').textContent=t.name;render()}
+function mineTick(){if(!ctx)return;$('status').textContent=`Playing your music · about ${Math.max(0,Math.round((endT-ctx.currentTime)/60))} min left`}
+function stopTest(){if(testO){try{testO.stop()}catch(e){}testO=null;$('test').classList.remove('on');$('test').textContent='Play test tone'}}
+function play(){
+ if(!licensed()&&left()<=0){openUnlock('out');return}
+ if(!licensed()&&!(st.src==='mine'&&!tracks.some(t=>!t.err)))spend();
+ if(!(st.src==='mine'&&!tracks.some(t=>!t.err))){st.sessions=(st.sessions||0)+1;playStart=Date.now();save()}
+ if(st.src==='mine'&&!tracks.some(t=>!t.err)){$('status').textContent='Add a song first';return}
+ ensure();stopTest();ctx.resume();
+ const t=ctx.currentTime;endT=t+(+$('len').value)*60;
+ nextT=t+.1;ci=0;
+ master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(volG(),t+4);
+ master.gain.setValueAtTime(volG(),endT-20);master.gain.linearRampToValueAtTime(0,endT);
+ startAnchor();if(st.src==='mine'){timer=setInterval(mineTick,500);playTrack();mineTick();render()}else{sched();timer=setInterval(sched,250)}
+ stopTO=setTimeout(stop,(endT-t)*1000+500);
+ $('play').textContent='Stop';tick();
+}
+function stop(){
+ clearInterval(timer);clearTimeout(stopTO);timer=null;
+ if(playStart){st.minutes=(st.minutes||0)+Math.round((Date.now()-playStart)/60000);playStart=0;save()}
+ if(audio){audio.onended=null;audio.pause();audio=null}
+ if(ctx){const c=ctx,t=c.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0,t+2);
+  setTimeout(()=>c.close(),2300);ctx=null}
+ cur=-1;$('rChord').textContent='—';render();$('status').textContent='Stopped';$('play').textContent='Play music';tick();
+}
+$('play').addEventListener('click',()=>timer?stop():play());
+$('test').addEventListener('click',()=>{
+ if(testO){stopTest();return}
+ if(timer)stop();ensure();ctx.resume();
+ testO=ctx.createOscillator();testG=ctx.createGain();testO.frequency.value=st.f;
+ const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(1,t);
+ testG.gain.setValueAtTime(0,t);testG.gain.linearRampToValueAtTime(.012,t+.4);
+ testO.connect(testG);testG.connect(master);testO.start();
+ $('test').classList.add('on');$('test').textContent='Stop test tone';
+});
+function setF(f){st.f=clampF(f);if(testO)testO.frequency.setTargetAtTime(st.f,ctx.currentTime,.03);render()}
+$('slider').addEventListener('input',e=>setF(fromSlider(+e.target.value)));
+$('hz').addEventListener('change',e=>setF(+e.target.value||4000));
+$('dn').addEventListener('click',()=>setF(st.f/1.005));
+$('up').addEventListener('click',()=>setF(st.f*1.005));
+$('half').addEventListener('click',()=>setF(st.f/2));
+$('dbl').addEventListener('click',()=>setF(st.f*2));
+for(const g in SEGS)$(g).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(g==='srcSeg'&&timer&&st.src!==b.dataset.v)stop();st[SEGS[g]]=b.dataset.v;render()});
+$('fit').addEventListener('change',e=>{st.fit=e.target.value;render()});
+for(const id of['files','folder'])$(id).addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)});
+$('shuf').addEventListener('click',()=>{st.shuffle=!st.shuffle;render()});
+$('clear').addEventListener('click',()=>{if(!tracks.length)return;if($('clear').dataset.sure!=='1'){$('clear').dataset.sure='1';$('clear').textContent='Tap again to clear';setTimeout(()=>{$('clear').dataset.sure='';$('clear').textContent='Clear list'},4000);return}
+ if(timer&&st.src==='mine')stop();for(const t of tracks)URL.revokeObjectURL(t.url);tracks.length=0;ti=0;dbDo('readwrite',o=>{o.clear()});$('clear').dataset.sure='';$('clear').textContent='Clear list';render()});
+$('next').addEventListener('click',()=>{ti=nextIdx(1);if(timer)playTrack()});
+$('prev').addEventListener('click',()=>{ti=nextIdx(-1);if(timer)playTrack()});
+(async()=>{const rows=await dbDo('readonly',o=>o.getAll());if(!rows||!rows.length)return;
+ rows.sort((a,b)=>a.order-b.order);for(const r of rows)tracks.push({id:r.id,name:r.name,blob:r.blob,key:r.key,order:r.order,url:URL.createObjectURL(r.blob)});render()})();
+$('tracks').addEventListener('change',e=>{const i=e.target.dataset.k;if(i==null)return;const[p,m]=e.target.value.split('-');tracks[+i].key={pc:+p,mode:m};saveTrack(tracks[+i]);render()});
+$('tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.rm!=null){const i=+b.dataset.rm;if(i===ti&&timer)stop();URL.revokeObjectURL(tracks[i].url);const rid=tracks[i].id;dbDo('readwrite',o=>{o.delete(rid)});tracks.splice(i,1);if(i<ti)ti--;if(ti>=tracks.length)ti=0;render()}
+ else if(b.dataset.play!=null){ti=+b.dataset.play;if(timer)playTrack();else play()}});
+$('vol').addEventListener('input',()=>{if(timer&&ctx){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(volG(),t,.1);master.gain.setValueAtTime(volG(),Math.max(t+.5,endT-20));master.gain.linearRampToValueAtTime(0,endT)}});
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function tick(){
+ if(timer&&ctx){$('leftLbl').textContent='Time left';$('left').textContent=mmss(endT-ctx.currentTime)}
+ else{$('leftLbl').textContent='Session';$('left').textContent=mmss(+$('len').value*60)}
+}
+$('len').addEventListener('change',tick);
+setInterval(tick,1000);
+const DAY=864e5;
+/* ---- purchase: 3 free sessions, then a key ---- */
+const API='/.netlify/functions/',LIC='kc_license',FREE='kc_free_used',FREE_N=3;
+const isLive=()=>/(^|\.)keycalmmusic\.com$|\.netlify\.app$/.test(location.hostname);
+function lic(){try{return JSON.parse(localStorage.getItem(LIC)||'null')}catch(e){return window.__kcLic||null}}
+function licensed(){const l=lic();return !!(l&&l.key)}
+function used(){try{return Math.max(0,parseInt(localStorage.getItem(FREE)||'0',10)||0)}catch(e){return window.__kcFree||0}}
+function left(){return Math.max(0,FREE_N-used())}
+function spend(){const n=used()+1;window.__kcFree=n;try{localStorage.setItem(FREE,String(n))}catch(e){}trialPaint()}
+function trialPaint(){const t=$('trialTag'),k=$('enterKey');
+ if(licensed()){t.hidden=true;k.hidden=true;return}
+ const n=left();t.hidden=false;k.hidden=false;
+ t.textContent=n?`${n} free session${n>1?'s':''} left, then $49.95 once`:'Your free sessions are used'}
+function openUnlock(why){
+ $('uLede').textContent=why==='out'?"You've used your 3 free sessions. KeyCalm Music is $49.95 once, with no subscription, and one purchase works on all your devices.":'KeyCalm Music is $49.95 once, with no subscription, and one purchase works on all your devices.';
+ $('uMsg').textContent='';$('uMsg').className='umsg';$('unlock').hidden=false;setTimeout(()=>$('uEmail').focus(),50)}
+function saveLic(email,key){const v={email,key,t:Date.now()};window.__kcLic=v;try{localStorage.setItem(LIC,JSON.stringify(v))}catch(e){}trialPaint()}
+async function verifyKey(email,key){const r=await fetch(API+'verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,key})});return r.json().catch(()=>({ok:false}))}
+async function tryUnlock(email,key){const m=$('uMsg');m.className='umsg';
+ if(!email||!key){m.textContent='Enter the email you paid with and your key.';return}
+ if(!isLive()){m.textContent='Unlocking works on keycalmmusic.com. This preview can\'t check keys.';return}
+ $('uGo').disabled=true;$('uGo').textContent='Checking…';
+ try{const j=await verifyKey(email,key);
+  if(j.ok){saveLic(email,key.toUpperCase());m.className='umsg good';m.textContent='Unlocked. Enjoy KeyCalm Music.';setTimeout(()=>{$('unlock').hidden=true},1200)}
+  else m.textContent=j.error||'That email and key don\'t match.'}
+ catch(e){m.textContent='Could not reach the server. Check your connection and try again.'}
+ $('uGo').disabled=false;$('uGo').textContent='Unlock'}
+function checkHashUnlock(){const m=location.hash.match(/#unlock=([^&]+)/);if(!m)return;
+ try{const [email,key]=atob(decodeURIComponent(m[1])).split('|');history.replaceState(null,'',location.pathname+location.search);
+  if(licensed())return;openUnlock();$('uEmail').value=email;$('uKey').value=key;$('uMsg').textContent='Unlocking…';tryUnlock(email,key)}catch(e){}}
+$('uForm').addEventListener('submit',e=>{e.preventDefault();tryUnlock($('uEmail').value.trim(),$('uKey').value.trim())});
+$('uClose').addEventListener('click',()=>{$('unlock').hidden=true});
+$('enterKey').addEventListener('click',()=>openUnlock());
+$('unlock').addEventListener('keydown',e=>{if(e.key==='Escape')$('unlock').hidden=true});
+$('uResend').addEventListener('click',async()=>{const m=$('uMsg'),email=$('uEmail').value.trim();m.className='umsg';
+ if(!email){m.textContent='Type the email you paid with first, then tap again.';return}
+ if(!isLive()){m.textContent='This works on keycalmmusic.com.';return}
+ m.textContent='Sending…';
+ try{const r=await fetch(API+'resend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});const j=await r.json();m.className='umsg good';m.textContent=j.message||j.error||'Sent.'}
+ catch(e){m.textContent='Could not reach the server right now.'}});
+if(!st.firstUse){st.firstUse=Date.now();save()}
+const fmtD=t=>new Date(t).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+function fillShare(){
+ const days=Math.max(1,Math.round((Date.now()-st.firstUse)/DAY));
+ const ci=CI.map(c=>`${fmtD(c.t)}: loudness ${c.l}/10, bother ${c.b}/10`).join('\n')||'No check-ins yet';
+ const use=`First used ${fmtD(st.firstUse)} (${days} days ago). Sessions started: ${st.sessions||0}. Minutes listened: about ${st.minutes||0}.`;
+ const set=`Pitch ${Math.round(st.f)} Hz. Music: ${st.src==='mine'?'own songs ('+st.fit+' fit)':'generated ('+st.role+', '+st.mood+')'}. Tinnitus Anchor Tone: ${$('anchor').selectedOptions[0].text}.`;
+ $('fCheckins').value=ci;$('fUsage').value=use;$('fSettings').value=set;
+ $('sharePreview').textContent=`What will be sent:\n${use}\n${set}\nCheck-ins:\n${ci}`}
+$('shareOpen').addEventListener('click',()=>{const p=$('sharePanel');p.hidden=!p.hidden;if(!p.hidden){fillShare();$('shareStatus').textContent=st.lastShared?`You last shared on ${fmtD(st.lastShared)}.`:''}});
+$('shareForm').addEventListener('submit',async e=>{e.preventDefault();
+ if(!$('fConsent').checked){$('shareStatus').textContent='Please tick the box to agree before sending.';return}
+ fillShare();
+ const live=/(^|\.)keycalmmusic\.com$|\.netlify\.app$/.test(location.hostname);
+ if(!live){$('shareStatus').textContent='Sharing works on keycalmmusic.com. This preview can\'t send results.';return}
+ $('fSend').disabled=true;$('shareStatus').textContent='Sending…';
+ try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData($('shareForm'))).toString()});
+  if(!r.ok)throw 0;st.lastShared=Date.now();save();$('shareStatus').textContent='Thank you. Your results were sent.';$('fComment').value=''}
+ catch(err){$('shareStatus').textContent='Sorry, that didn\'t send. Please try again, or email hello@keycalmmusic.com.'}
+ $('fSend').disabled=false});
+function stamp(){st.pitchAt=Date.now();save();pitchRemind()}
+function pitchRemind(){const d=st.pitchAt?Math.floor((Date.now()-st.pitchAt)/DAY):null,el=$('pitchRemind');
+ if(d!==null&&d>7){el.hidden=false;el.textContent=`It's been ${d} days since you matched your pitch. Tinnitus pitch can shift, so re-check it before listening.`}else el.hidden=true}
+let CI=[];try{CI=JSON.parse(localStorage.getItem('inkeyCI')||'[]')}catch(e){}
+function ciRender(){
+ const last=CI.length?CI[CI.length-1].t:null,d=last?Math.floor((Date.now()-last)/DAY):null,el=$('ciRemind');
+ if(d===null){el.hidden=false;el.textContent='Start with your first check-in today, so you have a starting point.'}
+ else if(d>=7){el.hidden=false;el.textContent=`Your weekly check-in is due. Last one was ${d} days ago.`}else el.hidden=true;
+ $('ciHist').innerHTML=CI.length?'<div class="legend"><i style="background:var(--acc)"></i>Loudness<i style="background:var(--mute);opacity:.6"></i>Bother</div>'+CI.slice(-12).reverse().map(c=>`<div class="hrow"><span>${new Date(c.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span><div class="bars"><div class="bar" style="width:${c.l*10}%" title="Loudness ${c.l}"></div><div class="bar b" style="width:${c.b*10}%" title="Bother ${c.b}"></div></div></div>`).join(''):''}
+for(const k of['ciLoud','ciBother'])$(k).addEventListener('input',e=>{$(k+'V').textContent=e.target.value});
+$('ciSave').addEventListener('click',()=>{CI.push({t:Date.now(),l:+$('ciLoud').value,b:+$('ciBother').value});
+ try{localStorage.setItem('inkeyCI',JSON.stringify(CI))}catch(e){}ciRender();$('ciSave').textContent='Saved';setTimeout(()=>$('ciSave').textContent='Save check-in',2000)});
+for(const id of['slider','hz','dn','up','half','dbl','test'])$(id).addEventListener(id==='slider'?'change':id==='hz'?'change':'click',stamp);
+render();tick();pitchRemind();ciRender();trialPaint();checkHashUnlock();
+}
+</script>
+</body>
+</html>

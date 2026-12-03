@@ -1,0 +1,8 @@
+{
+  "name": "keycalm-music-site",
+  "private": true,
+  "description": "keycalmmusic.com: KeyCalm Music app, purchase activation and key checks.",
+  "dependencies": {
+    "@netlify/blobs": "^10.7.0"
+  }
+}

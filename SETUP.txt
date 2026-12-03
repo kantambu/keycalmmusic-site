@@ -1,0 +1,88 @@
+KEYCALM MUSIC: PURCHASE SETUP (keycalmmusic.com)
+=================================================
+
+What is in this folder
+----------------------
+public/app.html                        The KeyCalm Music app (3 free sessions, then a key)
+public/success.html                    The page buyers land on after paying in Stripe
+netlify/functions/activate.mjs  Confirms the Stripe payment, makes the key, emails it
+netlify/functions/verify.mjs    Checks an email + key when someone unlocks the app
+netlify/functions/resend.mjs    "Send my key again"
+netlify/functions/issue.mjs     For you only: give a free copy (founding testers)
+netlify/lib/license.mjs         Shared code (key format KC-XXXX-XXXX-XXXX, emails)
+netlify.toml, package.json      Tell Netlify how to run the functions
+
+How a purchase works
+--------------------
+1. Buyer clicks "Get KeyCalm Music" and pays $49.95 on a Stripe Payment Link.
+2. Stripe sends them to keycalmmusic.com/success.html.
+3. That page asks "activate" to confirm the payment with Stripe. It checks the
+   payment came from a KeyCalm link, makes the buyer's key, emails it once, and
+   shows it on screen with an "Open KeyCalm Music" button that unlocks the app.
+4. On another device, the buyer taps "I have a key" and enters email + key.
+
+Keys are made from the buyer's email plus a private secret (LICENSE_SECRET), so a
+Notch Music key can never unlock KeyCalm, and keys can't be guessed.
+
+
+STEP 1: STRIPE (Payment Link)
+-----------------------------
+a) Products > Add product: "KeyCalm Music", one-time price $49.95.
+b) Payment Links > New: choose KeyCalm Music.
+   After payment: "Don't show confirmation page" > redirect to:
+   https://keycalmmusic.com/success.html?session_id={CHECKOUT_SESSION_ID}
+   (Type {CHECKOUT_SESSION_ID} exactly as shown; Stripe fills it in.)
+c) Open the link's details and copy its ID (starts with plink_).
+d) Bundle ($79.95 for both): create a "KeyCalm Music + Notch Music" product and a
+   second Payment Link the same way. Its plink_ ID goes in KC_PAYMENT_LINKS too.
+   The Notch Music site must also accept that same link, or bundle buyers only get
+   KeyCalm. Ask Claude to set that up when you're ready to sell the bundle.
+e) Developers > API keys: create a restricted key with READ access to
+   "Checkout Sessions". You'll paste it into Netlify as STRIPE_SECRET_KEY.
+
+STEP 2: EMAIL (Resend, for sending keys from hello@keycalmmusic.com)
+-------------------------------------------------------------------
+a) Create a free account at resend.com.
+b) Domains > Add domain: keycalmmusic.com. Resend shows a few DNS records.
+c) Add those records at GoDaddy (DNS for keycalmmusic.com). They use their own
+   names, so they do NOT change your Google Workspace email.
+d) When Resend says Verified, create an API key (Sending access).
+   You'll paste it into Netlify as RESEND_API_KEY.
+(Replies from buyers go to hello@keycalmmusic.com in Google Workspace.)
+
+STEP 3: NETLIFY (new site for keycalmmusic.com)
+-----------------------------------------------
+a) Create a new site from this folder. Because it has functions, it needs the
+   Netlify CLI or a connected Git repo, not drag-and-drop. Claude can do this.
+b) Site configuration > Environment variables. Add:
+   STRIPE_SECRET_KEY   the restricted key from Step 1e
+   LICENSE_SECRET      a long random password, used only for KeyCalm.
+                       Never change it later, or existing keys stop working.
+   RESEND_API_KEY      from Step 2d
+   KC_PAYMENT_LINKS    plink_ IDs, comma-separated (KeyCalm link, bundle link)
+   APP_URL             https://keycalmmusic.com/app.html
+   ADMIN_KEY           another long random password, for giving free copies
+c) Domain management: add keycalmmusic.com, then update DNS at GoDaddy as Netlify
+   shows (same as you did for notch-music.com). Leave the email (MX) records alone.
+d) Forms: turn on form detection (for "Share my results").
+   Form notifications: email to hello@keycalmmusic.com.
+
+STEP 4: TEST BEFORE LAUNCH
+--------------------------
+a) In Stripe test mode, make a test Payment Link and use card 4242 4242 4242 4242.
+   Use a test-mode secret key in Netlify while testing, then switch to live.
+b) Check: success page shows a key, the email arrives, "Open KeyCalm Music"
+   unlocks the app, "I have a key" works on a second device, "Send my key again"
+   sends the email.
+
+GIVING A FREE COPY (founding testers)
+-------------------------------------
+Ask Claude, or send a POST to /.netlify/functions/issue with
+{"admin":"<ADMIN_KEY>","email":"person@example.com","note":"founding tester"}.
+The person gets the same key email a buyer gets.
+
+STILL TO DO
+-----------
+- The keycalmmusic.com sales page (index.html) with the Buy button.
+- The app's Buy button points to https://keycalmmusic.com/#buy, so the sales
+  page needs a section with id="buy" that holds the Stripe Payment Link.
