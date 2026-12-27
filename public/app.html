@@ -29,6 +29,11 @@ h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px;margin-bottom:6px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .readout{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;color:var(--seaMute);font-size:15px}
 .readout b{color:var(--seaInk);font-size:20px;font-weight:600;display:block;white-space:nowrap}
+.hero .figNote{color:var(--seaInk);margin-top:12px}
+.mus{margin-top:6px}
+.mus summary{cursor:pointer;color:var(--seaMute);font-size:15px;padding:10px 0;min-height:44px}
+.mus summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mus .readout{margin-top:4px}
 .step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
 .step p{margin:4px 0 14px;color:var(--mute)}
 .num{color:var(--acc);font-weight:600;font-size:14px}
@@ -101,14 +106,17 @@ a.buy{display:flex;align-items:center;justify-content:center;text-decoration:non
 <section class="band hero"><div class="wrap">
 <h1>KeyCalm Music</h1>
 <p class="tag">Music tuned to your tinnitus, so it can settle into the background.</p>
-<p>Your tinnitus becomes the one note every chord shares. Instead of clashing with the music, the ringing becomes part of the harmony. <a class="aboutLink" href="#about">About this app</a></p>
-<div class="fig"><svg id="score" role="img" aria-label="Score showing your tinnitus note as a line that every chord touches"></svg></div>
+<p>KeyCalm tunes the music to fit your ringing, so the two blend instead of clash. <a class="aboutLink" href="#about">About this app</a></p>
+<div class="fig"><svg id="score" role="img" aria-label="Picture of the music's notes as dots. The orange lines are your tinnitus, and the orange dots are notes that match it."></svg></div>
+<p class="figNote"><b>What this shows:</b> The orange lines are your tinnitus. The dots are notes in the music. Orange dots match your tinnitus, so it fits in with the music.</p>
+<details class="mus"><summary>Show musical details</summary>
 <div class="readout">
 <div>Your tone<b id="rNote">—</b></div>
 <div>Music key<b id="rKey">—</b></div>
 <div>Tuning<b id="rTune">—</b></div>
 <div>Now playing<b id="rChord">—</b></div>
 </div>
+</details>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -268,7 +276,8 @@ a.buy{display:flex;align-items:center;justify-content:center;text-decoration:non
 
 <details><summary>What do the picture and the numbers at the top show?</summary><div class="a">
 <dl>
-<dt>The picture</dt><dd>The coral line is your tinnitus note. Each column is a chord (or, with your own music, the song's scale). Coral dots are notes that match your tinnitus, showing that it belongs in the harmony.</dd>
+<dt>The picture</dt><dd>The orange lines are your tinnitus. The dots are notes in the music, and each column is a group of notes played together (or, with your own music, the notes your song is built from). Orange dots match your tinnitus, so it fits in with the music.</dd>
+<dt>Musical details</dt><dd>You don't need these to use KeyCalm. If you're curious, tap <b>Show musical details</b> under the picture.</dd>
 <dt>Your tone</dt><dd>The musical note closest to your pitch, plus how far off it is in cents. For example, 4000 Hz is B7 +21¢.</dd>
 <dt>Music key</dt><dd>The key of the generated music, or of the song playing.</dd>
 <dt>Tuning</dt><dd>For generated music, the tuning used so your note is exact (standard tuning is A = 440 Hz). For your own songs, how much the song is retuned.</dd>
@@ -425,15 +434,14 @@ function drawScore(){
  const V=view(),lo=-6,hi=21,y=o=>H-18-(o-lo)/(hi-lo)*(H-36);
  let h='';
  for(let i=0;i<5;i++){const yy=H*0.2+i*H*0.15;h+=`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="#a9c6d3" stroke-opacity=".18"/>`}
- for(const d of V.drone){h+=`<line x1="0" x2="${W}" y1="${y(d)}" y2="${y(d)}" stroke="var(--acc)" stroke-width="3" stroke-opacity=".9"/>`}
- h+=`<text x="4" y="${y(Math.max(...V.drone))-10}" fill="#eef6f9" font-size="13">your tinnitus note</text>`;
+ for(const d of V.drone){h+=`<line x1="0" x2="${W}" y1="${y(d)}" y2="${y(d)}" stroke="#ff9a5c" stroke-width="3"/>`}
+ h+=`<text x="4" y="${y(Math.max(...V.drone))-10}" fill="#eef6f9" font-size="13">your tinnitus</text>`;
  const n=V.cols.length,r=Math.max(7,Math.min(12,W/60));
  V.cols.forEach((ch,i)=>{const x=W*(i+1)/(n+1),act=i===cur||st.src==='mine';
   h+=`<line x1="${x}" x2="${x}" y1="${y(Math.min(...ch))}" y2="${y(Math.max(...ch))}" stroke="#eef6f9" stroke-opacity="${act?.7:.25}" stroke-width="2"/>`;
   for(const o of ch){const isD=V.drone.some(d=>((o-d)%12+12)%12===0);
-   h+=`<circle class="dot" cx="0" cy="0" r="${act?r*1.25:r}" style="transform:translate(${x}px,${y(o)}px)" fill="${isD?'var(--acc)':'#eef6f9'}" fill-opacity="${act?1:.55}" stroke="${isD?'#fff':'none'}" stroke-width="2"/>`}
-  const lab=W<520&&st.src!=='mine'?(i+1):esc(V.labels[i]);
-  h+=`<text x="${x}" y="${H-2}" fill="#a9c6d3" font-size="13" text-anchor="middle">${lab}</text>`});
+   h+=`<circle class="dot" cx="0" cy="0" r="${act?r*1.25:r}" style="transform:translate(${x}px,${y(o)}px)" fill="${isD?'#ff9a5c':'#eef6f9'}" fill-opacity="${act||isD?1:.55}" stroke="${isD?'#fff':'none'}" stroke-width="2"/>`}
+  });
  svg.innerHTML=h;
 }
 const ro=new ResizeObserver(drawScore);ro.observe(svg);
