@@ -139,7 +139,7 @@ a.buy{display:flex;align-items:center;justify-content:center;text-decoration:non
 <div class="step">
 <div class="num">Step 2</div><h2>Choose your music</h2>
 <p><b>You will enjoy it most with your own music.</b></p>
-<div class="seg" id="srcSeg"><button data-v="gen">Generated music</button><button data-v="mine">My own music</button></div>
+<div class="seg" id="srcSeg"><button data-v="mine">My own music</button><button data-v="gen">Generated music</button></div>
 <div id="genBox">
 <p>Choose the sound you like best.</p>
 <div class="seg" id="roleSeg">
@@ -368,7 +368,7 @@ const KK={major:[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],mi
 const tracks=[];let ti=0,audio=null;
 const keyName=k=>`${NAMES[k.pc]} ${k.mode}`;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const st={f:4000,role:'tonic',mood:'major',src:'gen',fit:'near',shuffle:false};
+const st={f:4000,role:'tonic',mood:'major',src:'mine',fit:'near',shuffle:false};
 try{Object.assign(st,JSON.parse(localStorage.getItem('inkey')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('inkey',JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -399,7 +399,7 @@ const SEGS={roleSeg:'role',moodSeg:'mood',srcSeg:'src'};
 function view(){
  if(st.src==='mine'){const t=tracks[ti];
   if(t&&t.key){const fit=fitFor(t.key),sc=SCL[t.key.mode],d=sc[fit.deg];return{cols:[[...sc,12]],drone:d+12<=21?[d,d+12]:[d-12,d],labels:[keyName(t.key)]}}
-  return{cols:[],drone:[0,12],labels:[]}}
+  }
  const P=plan();return{cols:P.p.c,drone:P.drone,labels:P.p.c.map((ch,i)=>NAMES[(P.tonicPc+ch[0]+120)%12]+P.p.s[i])}}
 function fitFor(k){const tp=((12*Math.log2(st.f/440)+9)%12+12)%12;
  const c=st.fit==='tonic'?[0]:st.fit==='fifth'?[4]:[0,1,2,3,4,5,6];let b=null;
@@ -441,7 +441,7 @@ function drawScore(){
  for(const d of V.drone){h+=`<line x1="0" x2="${W}" y1="${y(d)}" y2="${y(d)}" stroke="#ff9a5c" stroke-width="3"/>`}
  h+=`<text x="4" y="${y(Math.max(...V.drone))-10}" fill="#eef6f9" font-size="13">your tinnitus</text>`;
  const n=V.cols.length,r=Math.max(7,Math.min(12,W/60));
- V.cols.forEach((ch,i)=>{const x=W*(i+1)/(n+1),act=i===cur||st.src==='mine';
+ V.cols.forEach((ch,i)=>{const x=W*(i+1)/(n+1),act=i===cur||(st.src==='mine'&&n===1);
   h+=`<line x1="${x}" x2="${x}" y1="${y(Math.min(...ch))}" y2="${y(Math.max(...ch))}" stroke="#eef6f9" stroke-opacity="${act?.7:.25}" stroke-width="2"/>`;
   for(const o of ch){const isD=V.drone.some(d=>((o-d)%12+12)%12===0);
    h+=`<circle class="dot" cx="0" cy="0" r="${act?r*1.25:r}" style="transform:translate(${x}px,${y(o)}px)" fill="${isD?'#ff9a5c':'#eef6f9'}" fill-opacity="${act||isD?1:.55}" stroke="${isD?'#fff':'none'}" stroke-width="2"/>`}
@@ -523,7 +523,7 @@ function play(){
  if(!licensed()&&left()<=0){openUnlock('out');return}
  if(!licensed()&&!(st.src==='mine'&&!tracks.some(t=>!t.err)))spend();
  if(!(st.src==='mine'&&!tracks.some(t=>!t.err))){st.sessions=(st.sessions||0)+1;playStart=Date.now();save()}
- if(st.src==='mine'&&!tracks.some(t=>!t.err)){$('status').textContent='Add a song first';return}
+ if(st.src==='mine'&&!tracks.some(t=>!t.err)){$('status').textContent='Add a song in Step 2 first, or choose Generated music.';return}
  ensure();stopTest();ctx.resume();
  const t=ctx.currentTime;endT=t+(+$('len').value)*60;
  nextT=t+.1;ci=0;
