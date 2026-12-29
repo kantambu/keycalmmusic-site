@@ -41,6 +41,7 @@ h1{font-size:clamp(32px,5vw,48px)}h2{font-size:24px;margin-bottom:6px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 input[type=number],select{font:16px "Instrument Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 input[type=number]{width:120px}
+select{max-width:100%}
 button{font:600 15px "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -146,7 +147,7 @@ a.buy{display:flex;align-items:center;justify-content:center;text-decoration:non
 </div>
 </div>
 <div id="mineBox" hidden>
-<p>Add songs from your device. They are never uploaded. Each song's key is detected, then the song is retuned by a tiny amount so your tinnitus lands exactly on a note of that key.</p>
+<p>Add songs from your device. KeyCalm tunes each one to fit your ringing. Your songs are never uploaded.</p>
 <div class="row">
 <label class="file">Add songs<input type="file" id="files" accept="audio/*" multiple></label>
 <label class="file alt">Add a folder<input type="file" id="folder" webkitdirectory multiple></label>
@@ -154,10 +155,10 @@ a.buy{display:flex;align-items:center;justify-content:center;text-decoration:non
 <button id="clear">Clear list</button>
 </div>
 <div class="fi" id="listInfo" style="margin-top:10px"></div>
-<label for="fit">Fit your tinnitus to</label>
-<select id="fit"><option value="near">Nearest note in the key (smallest change)</option><option value="tonic">Home note of the song</option><option value="fifth">Fifth of the song</option></select>
+<label for="fit">How should we tune your songs?</label>
+<select id="fit"><option value="near">Smallest change (recommended)</option><option value="tonic">Settled (more speed change)</option><option value="fifth">Open and airy (more speed change)</option></select>
 <ul id="tracks" class="tracks"></ul>
-<p class="note">Your list is saved in this browser on this device, so it's there next time. Songs play one after another and the list repeats until the session ends. Retuning works like a turntable: a small pitch change also changes speed slightly. The nearest fit usually stays under 3%. If a detected key sounds wrong, pick the right one from the list.</p>
+<p class="note">Your songs stay on your list for next time, on this device only. They play in order and repeat until your session ends. Tuning a song can make it play slightly faster or slower. If you know a song's key and the one shown is wrong, you can change it.</p>
 </div>
 <div class="grid">
 <div><label for="anchor">Tinnitus Anchor Tone</label>
@@ -248,15 +249,15 @@ a.buy{display:flex;align-items:center;justify-content:center;text-decoration:non
 <details><summary>Step 2: Using my own music</summary><div class="a">
 <dl>
 <dt>Add songs / Add a folder</dt><dd>Add music files from your device. Add a folder loads a whole music folder on a computer; most phones show the regular file picker instead.</dd>
-<dt>Key detection</dt><dd>The app listens to each song and works out its key. If a key looks wrong, choose the right one from the list under the song.</dd>
-<dt>Fit your tinnitus to</dt><dd><b>Nearest note in the key</b> retunes each song by the smallest possible amount, usually under 3% faster or slower, so your tinnitus lands on a note of that key. <b>Home note</b> and <b>Fifth</b> place your tinnitus on those specific notes, which can mean a bigger, noticeable change in speed.</dd>
-<dt>The line under each song</dt><dd>Shows which note your tinnitus becomes, how much the song is retuned (in cents, hundredths of a semitone), and how much faster or slower it plays.</dd>
+<dt>The key shown for each song</dt><dd>KeyCalm works out each song's musical key by itself, and it can sometimes get it wrong. If you know the right key, choose it from the list under the song. If you don't, leave it as it is.</dd>
+<dt>How should we tune your songs?</dt><dd><b>Smallest change</b> keeps each song closest to the original, usually less than 3% faster or slower. <b>Settled</b> and <b>Open and airy</b> aim for a certain feel, but can change the speed more. (In music terms, your tinnitus becomes the nearest note in the key, the home note or the fifth.)</dd>
+<dt>The line under each song</dt><dd>Tells you when the song is tuned to your tinnitus, and whether it plays faster or slower than the original. For exact numbers, tap <b>Show musical details</b> at the top while that song is playing.</dd>
 <dt>Shuffle</dt><dd>Plays your list in random order.</dd>
 <dt>Play this / Remove</dt><dd>Start a song right away, or take it off the list.</dd>
 <dt>Previous song / Next song</dt><dd>Appear under Play while your music is playing.</dd>
 <dt>Clear list</dt><dd>Removes every song. Tap twice to confirm.</dd>
 </dl>
-<p>Why the speed changes: the app retunes songs the way a turntable does, so a small change in pitch also changes speed slightly.</p></div></details>
+<p>Why does the speed change? Tuning works like speeding up or slowing down a record: when the pitch changes, the speed changes a little too.</p></div></details>
 
 <details><summary>What is the Tinnitus Anchor Tone?</summary><div class="a">
 <p>A faint, steady tone at exactly your tinnitus pitch, played under the music. At the start of a session it's meant to help you connect the ringing with the music. Then it fades away and your tinnitus carries that note alone.</p>
@@ -358,7 +359,6 @@ const PROG={
 const SCALE={major:[0,2,4,7,9,12,14,16,19],minor:[0,3,5,7,10,12,15,17,19]};
 const CHORD=8;
 const SCL={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
-const DEG=['home note','2nd','3rd','4th','5th','6th','7th'];
 const PRI=[0,.3,.1,.2,.05,.25,.4];
 const KK={major:[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],minor:[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17]};
 const tracks=[];let ti=0,audio=null;
@@ -404,9 +404,9 @@ function fitFor(k){const tp=((12*Math.log2(st.f/440)+9)%12+12)%12;
  b.rate=Math.pow(2,b.shift/12);return b}
 function renderTracks(){
  const opts=k=>['major','minor'].flatMap(m=>NAMES.map((n,p)=>`<option value="${p}-${m}"${k.pc===p&&k.mode===m?' selected':''}>${n} ${m}</option>`)).join('');
- $('tracks').innerHTML=tracks.map((t,i)=>{let info='Detecting key…';
+ $('tracks').innerHTML=tracks.map((t,i)=>{let info='Getting your song ready…';
   if(t.err)info='Could not read this file';
-  else if(t.key){const f=fitFor(t.key),pct=(f.rate-1)*100;info=`Your tinnitus = ${DEG[f.deg]} of ${keyName(t.key)} · ${f.shift>=0?'+':''}${Math.round(f.shift*100)}¢ · ${Math.abs(pct).toFixed(1)}% ${pct>=0?'faster':'slower'}${Math.abs(pct)>5?' (noticeable, try Nearest note)':''}`}
+  else if(t.key){const f=fitFor(t.key),pct=(f.rate-1)*100;const ap=Math.abs(pct),dir=pct>=0?'faster':'slower';info='Tuned to your tinnitus. '+(ap<.5?'Plays at almost normal speed.':ap<=3?`Plays slightly ${dir}.`:ap<=5?`Plays a little ${dir}.`:`Plays noticeably ${dir}.${st.fit!=='near'?' For less change, choose Smallest change.':''}`)}
   return `<li class="${i===ti?'now':''}"><div class="tn">${esc(t.name)}</div><div class="fi">${info}</div><div class="row" style="margin-top:8px">${t.key?`<select data-k="${i}" aria-label="Key of ${esc(t.name)}">${opts(t.key)}</select>`:''}${t.err?'':`<button data-play="${i}">Play this</button>`}<button data-rm="${i}">Remove</button></div></li>`}).join('')}
 function pear(a,b){let ma=0,mb=0;for(let i=0;i<12;i++){ma+=a[i];mb+=b[i]}ma/=12;mb/=12;let n=0,da=0,db=0;
  for(let i=0;i<12;i++){const x=a[i]-ma,y=b[i]-mb;n+=x*y;da+=x*x;db+=y*y}return n/Math.sqrt(da*db||1)}
